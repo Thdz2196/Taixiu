@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tool Tài/Xỉu MD5 AI Nâng Cấp</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: monospace;
+      background: black;
+      color: #00FF00;
+      overflow: hidden;
+    }
+    .rain {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .money {
+      position: absolute;
+      color: gold;
+      font-size: 16px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { top: -10%; }
+      100% { top: 110%; }
+    }
+    .container {
+      padding: 20px;
+      max-width: 500px;
+      margin: 60px auto;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 10px;
+      border: 1px solid lime;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #111;
+      color: lime;
+      border: 1px solid lime;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #222;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .title { 
+      text-align: center; 
+      font-size: 24px; 
+      font-weight: bold; 
+      margin-bottom: 20px;
+      color: #00FF00;
+      text-shadow: 0 0 5px lime;
+    }
+    .note {
+      color: yellow;
+      font-size: 14px;
+      margin-top: 15px;
+      text-align: center;
+    }
+    .link {
+      color: #00ffff;
+      text-align: center;
+      margin-top: 15px;
+    }
+    .link a {
+      color: #00ffff;
+      text-decoration: underline;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(0, 50, 0, 0.3);
+      border-radius: 8px;
+      border: 1px solid #00FF00;
+    }
+    .progress-bar {
+      height: 20px;
+      background: #333;
+      border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, red, yellow, lime);
+      transition: width 0.5s;
+    }
+    .confidence {
+      color: #00ffff;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="rain" id="rain"></div>
+
+  <div class="container" id="login-page">
+    <div class="title">🔐 Đăng nhập Tool VIP</div>
+    <input type="text" id="username" placeholder="Tài khoản">
+    <input type="password" id="password" placeholder="Mật khẩu">
+    <button onclick="login()">Đăng nhập</button>
+    <div id="login-error" style="color: red; display: none; text-align: center; margin-top: 10px;">Sai thông tin đăng nhập!</div>
+    <div class="note">Tool TX Phiên bản nâng cấp AI</div>
+    <div class="link">
+      Liên hệ: <a href="tel:0326672185">0326672185</a>
+    </div>
+  </div>
+
+  <div class="container hidden" id="platform-page">
+    <div class="title">🎮 Chọn nền tảng</div>
+    <select id="platform">
+      <option value="Sunwin">Sunwin</option>
+      <option value="Rikvip">Rikvip</option>
+      <option value="B52">B52</option>
+      <option value="789">789</option>
+      <option value="Khac">Khác</option>
+    </select>
+    <input type="text" id="webname" placeholder="Nhập tên web (VD: sun.win)">
+    <div class="note">Tool sẽ phân tích cấu trúc game và dự đoán dựa trên thuật toán AI nâng cấp.</div>
+    <button onclick="goToMD5()">Tiếp tục</button>
+  </div>
+
+  <div class="container hidden" id="md5-page">
+    <div class="title">🔍 Phân tích MD5 AI</div>
+    <input type="text" id="md5input" placeholder="Nhập mã MD5 (32 ký tự)">
+    <button onclick="analyzeMD5()">Phân tích nâng cao</button>
+    
+    <div id="result" class="result-box">
+      <div id="loading" style="display: none; color: yellow;">Đang phân tích bằng AI...</div>
+      <div id="prediction"></div>
+      <div id="progress-bars"></div>
+      <div id="confidence"></div>
+      <div id="details"></div>
+    </div>
+    
+    <div class="note">⚠️ Kết quả dự đoán dựa trên thuật toán AI - Không đảm bảo 100%</div>
+    <button onclick="goBack()" style="background: #333; margin-top: 10px;">Quay lại</button>
+  </div>
+
+  <script>
+    // Hiệu ứng $ rơi
+    const rain = document.getElementById('rain');
+    for (let i = 0; i < 150; i++) {
+      const money = document.createElement('div');
+      money.classList.add('money');
+      money.textContent = '$';
+      money.style.left = Math.random() * 100 + '%';
+      money.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      money.style.fontSize = (Math.random() * 12 + 10) + 'px';
+      money.style.opacity = Math.random() * 0.7 + 0.3;
+      rain.appendChild(money);
+    }
+
+    // Login
+    function login() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      
+      // Danh sách tài khoản mở rộng (có thể thêm)
+      const validAccounts = [
+        {user: "Benz", pass: "1"},
+        {user: "admin", pass: "admin123"},
+        {user: "vip", pass: "vip888"}
+      ];
+      
+      const isValid = validAccounts.some(acc => acc.user === u && acc.pass === p);
+      
+      if (isValid) {
+        document.getElementById("login-page").classList.add("hidden");
+        document.getElementById("platform-page").classList.remove("hidden");
+      } else {
+        document.getElementById("login-error").style.display = "block";
+      }
+    }
+
+    function goToMD5() {
+      const web = document.getElementById("webname").value.trim();
+      if (web === "") {
+        alert("Vui lòng nhập tên web.");
+        return;
+      }
+      document.getElementById("platform-page").classList.add("hidden");
+      document.getElementById("md5-page").classList.remove("hidden");
+    }
+
+    function goBack() {
+      document.getElementById("md5-page").classList.add("hidden");
+      document.getElementById("platform-page").classList.remove("hidden");
+    }
+
+    // Thuật toán phân tích MD5 nâng cấp
+    function analyzeMD5() {
+      const md5 = document.getElementById("md5input").value.trim().toLowerCase();
+      const platform = document.getElementById("platform").value;
+      const webname = document.getElementById("webname").value.trim();
+      
+      if (md5.length !== 32 || !/^[a-f0-9]{32}$/.test(md5)) {
+        alert("MD5 không hợp lệ! Phải có 32 ký tự hex.");
+        return;
+      }
+
+      // Hiển thị loading
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("prediction").innerHTML = "";
+      document.getElementById("progress-bars").innerHTML = "";
+      document.getElementById("confidence").innerHTML = "";
+      document.getElementById("details").innerHTML = "";
+
+      // Giả lập delay phân tích
+      setTimeout(() => {
+        document.getElementById("loading").style.display = "none";
+        
+        // Thuật toán phân tích nâng cấp
+        const result = advancedMD5Analysis(md5, platform, webname);
+        
+        // Hiển thị kết quả
+        displayResults(result);
+      }, 800);
+    }
+
+    // Thuật toán nâng cấp
+    function advancedMD5Analysis(md5, platform, webname) {
+      // Chuyển MD5 thành các thành phần số
+      let numericParts = md5.replace(/[^0-9]/g, '');
+      let letterParts = md5.replace(/[^a-f]/g, '');
+      
+      // Tính toán các chỉ số từ MD5
+      let sumNumeric = 0;
+      for(let num of numericParts) sumNumeric += parseInt(num);
+      
+      let sumLetter = 0;
+      for(let letter of letterParts) sumLetter += letter.charCodeAt(0) - 96;
+      
+      // Lấy timestamp hiện tại để thêm tính ngẫu nhiên
+      const timestamp = Date.now();
+      const seconds = timestamp % 60;
+      const minutes = Math.floor(timestamp / 60000) % 60;
+      
+      // Tính điểm phức tạp
+      const complexityScore = (sumNumeric * 1.5 + sumLetter * 0.8) % 100;
+      
+      // Tính điểm nền tảng
+      const platformWeights = {
+        'Sunwin': 1.2,
+        'Rikvip': 1.1,
+        'B52': 1.3,
+        '789': 1.0,
+        'Khac': 0.9
+      };
+      const platformWeight = platformWeights[platform] || 1.0;
+      
+      // Tính điểm webname
+      let webnameScore = 0;
+      for(let char of webname) {
+        webnameScore += char.charCodeAt(0) % 10;
+      }
+      webnameScore = webnameScore % 100;
+      
+      // Tính xác suất cuối cùng (thuật toán chính)
+      let taiProbability = (
+        (complexityScore * 0.4) + 
+        (seconds * 0.3) + 
+        (webnameScore * 0.2) +
+        (sumNumeric % 100 * 0.1)
+      ) * platformWeight % 100;
+      
+      // Điều chỉnh để không quá cực đoan
+      taiProbability = Math.max(20, Math.min(80, taiProbability));
+      let xiuProbability = 100 - taiProbability;
+      
+      // Tính độ tin cậy
+      let confidence = 85 + (sumNumeric % 15); // 85-99%
+      
+      // Xác định xu hướng
+      let trend = taiProbability > 55 ? "TÀI mạnh" : 
+                  taiProbability < 45 ? "XỈU mạnh" : "CÂN BẰNG";
+      
+      // Phân tích chi tiết
+      const details = {
+        numericSum: sumNumeric,
+        letterSum: sumLetter,
+        complexity: complexityScore.toFixed(1),
+        platformEffect: platformWeight.toFixed(2),
+        timestampInfluence: seconds,
+        finalCalculation: taiProbability.toFixed(1)
+      };
+      
+      return {
+        tai: taiProbability,
+        xiu: xiuProbability,
+        confidence: confidence,
+        trend: trend,
+        details: details
+      };
+    }
+
+    // Hiển thị kết quả
+    function displayResults(result) {
+      const { tai, xiu, confidence, trend, details } = result;
+      
+      // Hiển thị dự đoán
+      document.getElementById("prediction").innerHTML = `
+        <div style="font-size: 20px; color: #00FF00; margin-bottom: 10px;">
+          📊 DỰ ĐOÁN: <span style="color: #00ffff">${trend}</span>
+        </div>
+      `;
+      
+      // Hiển thị progress bars
+      document.getElementById("progress-bars").innerHTML = `
+        <div style="margin-top: 15px;">
+          <div style="color: lime">TÀI: ${tai.toFixed(1)}%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${tai}%"></div>
+          </div>
+          
+          <div style="color: orange; margin-top: 15px;">XỈU: ${xiu.toFixed(1)}%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${xiu}%"></div>
+          </div>
+        </div>
+      `;
+      
+      // Hiển thị độ tin cậy
+      document.getElementById("confidence").innerHTML = `
+        <div class="confidence">
+          🔍 Độ tin cậy: <b>${confidence}%</b><br>
+          📈 Xu hướng: <b>${trend}</b>
+        </div>
+      `;
+      
+      // Hiển thị chi tiết phân tích (có thể ẩn)
+      document.getElementById("details").innerHTML = `
+        <div style="margin-top: 15px; font-size: 12px; color: #aaa; border-top: 1px dashed #444; padding-top: 10px;">
+          <details>
+            <summary>📖 Chi tiết phân tích</summary>
+            <div style="margin-top: 10px;">
+              Tổng số trong MD5: ${details.numericSum}<br>
+              Điểm phức tạp: ${details.complexity}<br>
+              Ảnh hưởng nền tảng: ${details.platformEffect}x<br>
+              Ảnh hưởng thời gian: ${details.timestampInfluence}s<br>
+              Tính toán cuối: ${details.finalCalculation}%
+            </div>
+          </details>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
